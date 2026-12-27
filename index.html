@@ -793,7 +793,7 @@ function serverApi(){
   ["getDashboardData","detailProker","cariProker","tambahProker","ubahProker",
    "updateProgresProker","hapusProkerDashboard","verifikasiProker","daftarModul",
    "simpanModul","hapusModul","daftarArsip","dataArsipKegiatan","ringkasanLaporan","ubahSandiSendiri",
-   "tambahAkunDashboard","ubahStatusProker","unggahFile"].forEach(function(nama){
+   "tambahAkunDashboard","ubahStatusProker","unggahFile","kembalikanBarang","opsiPeminjaman"].forEach(function(nama){
     pembungkus[nama] = function(){
       jalankan(nama, Array.prototype.slice.call(arguments));
     };
@@ -1212,6 +1212,7 @@ function tutupDetail(){ document.getElementById("modalDetail").style.display = "
 
 // ===== Navigasi halaman =====
 const HALAMAN = {
+    peminjaman: {judul: "Peminjaman barang", sub: "Catat barang yang dipinjam dan dikembalikan", modul: true},
     jadwal: {judul: "Jadwal kegiatan", sub: "Rapat dan kegiatan harian Bidang 3", modul: true},
   dashboard: {judul: "Dashboard Bidang 3", sub: "HMTI FIKOM-UHM, periode 2026–2027"},
   proker: {judul: "Monitoring proker", sub: "Pantau, perbarui, dan verifikasi program kerja"},
@@ -1225,7 +1226,7 @@ const HALAMAN = {
 };
 
 let halamanAktif = "dashboard";
-const URUTAN_HALAMAN = ["dashboard", "proker","jadwal", "surat_masuk", "surat_keluar", "arsip", "inventaris", "anggota", "laporan", "pengaturan"];
+const URUTAN_HALAMAN = ["dashboard", "proker","jadwal", "surat_masuk", "surat_keluar", "arsip", "inventaris", "peminjaman", "anggota", "laporan", "pengaturan"];
 let modulAktif = "";
 let modulData = [];
 let arsipData = [];
@@ -1275,6 +1276,20 @@ function bukaHalaman(nama){
 // ===== Menu surat, inventaris, anggota =====
 const JENIS_BARANG = ["Elektronik", "Perlengkapan kantor", "Furnitur", "Dokumentasi", "Perlengkapan acara", "Lainnya"];
 const MODUL = {
+    peminjaman: {
+    judul: "Peminjaman barang", tunggal: "peminjaman", kunci: "peminjaman_id", tulis: IZIN_TULIS,
+    tabel: ["nama_barang", "peminjam", "jumlah", "tanggal_pinjam", "tanggal_kembali", "status", "keterlambatan"],
+    filter: "status", judulData: "nama_barang",
+    bidang: [
+      {k: "inventaris_id", l: "Barang", t: "select", opsi: [], kosong: "Pilih barang", wajib: 1},
+      {k: "peminjam", l: "Nama peminjam", t: "text", wajib: 1},
+      {k: "jumlah", l: "Jumlah unit", t: "number", wajib: 1},
+      {k: "tanggal_pinjam", l: "Tanggal pinjam", t: "date", bantu: "kosongkan untuk hari ini"},
+      {k: "tanggal_kembali", l: "Rencana kembali", t: "date", wajib: 1},
+      {k: "status", l: "Status", t: "select", o: ["Dipinjam", "Dikembalikan"]},
+      {k: "keterangan", l: "Keterangan", t: "textarea"}
+    ]
+  },
     jadwal: {
     judul: "Jadwal kegiatan", tunggal: "kegiatan", kunci: "jadwal_id", tulis: IZIN_TULIS,
     tabel: ["nama_kegiatan", "tanggal", "waktu", "lokasi", "status"],
@@ -1362,7 +1377,7 @@ const MODUL = {
 
 function labelKolom(cfg, k){
   const b = cfg.bidang.find(x => x.k === k);
-  return b ? b.l : k;
+    return b ? b.l : ({nama_barang: "Barang", keterlambatan: "Keterlambatan"}[k] || k);
 }
 
 function judulData(cfg, d){
@@ -1377,6 +1392,10 @@ function nilaiTampil(cfg, k, v){
     return pk ? pk.nama_proker : String(v);
   }
   if (b && b.t === "date") return tampilTanggal(v);
+    if (b && b.opsi){
+    const op = b.opsi.find(o => o.v === v);
+    if (op) return op.n || op.l;
+  }
   return String(v);
 }
 
@@ -1407,6 +1426,7 @@ function muatModul(cb){
       if (nama !== modulAktif) return;
       modulData = data || [];
             cacheModul[nama] = modulData;
+            if (nama === "peminjaman") muatOpsiPeminjaman();
             if (nama === "jadwal"){ dataJadwal = modulData; if (window.segarkanKalender) segarkanKalender(); }
       const pilih = document.getElementById("filterModul");
       const dipilih = pilih.value;
@@ -1434,7 +1454,23 @@ function tampilRingkasInventaris(){
   ].map(r => "<div><small>" + r[0] + "</small><b>" + r[1] + "</b></div>").join("");
   kotak.hidden = false;
 }
+function muatOpsiPeminjaman(){
+  serverApi()
+    .withSuccessHandler(function(o){
+      MODUL.peminjaman.bidang[0].opsi = (o || []).map(function(x){
+        const nama = x.nama + (x.kode ? " (" + x.kode + ")" : "");
+        return {v: x.id, n: nama, l: nama + ", tersedia " + x.tersedia};
+      });
+    })
+    .opsiPeminjaman();
+}
 
+function kembalikanBarang(id){
+  serverApi()
+    .withSuccessHandler(function(hasil){ toast(hasil.pesan); tutupDetail(); muatModul(); })
+    .withFailureHandler(function(e){ toast("Gagal: " + e.message); })
+    .kembalikanBarang(id);
+}
 function unduhCsvModul(){
   const cfg = MODUL[modulAktif];
   const kata = document.getElementById("cariModul").value.trim().toLowerCase();
@@ -1518,6 +1554,7 @@ function bukaDetailModul(id){
       escapeHTML(nilaiTampil(cfg, b.k, d[b.k])) + '</p></div>').join("") +
     (tautan ? '<div style="margin-bottom:20px">' + tautan + '</div>' : "") +
     '<div class="aksi" style="margin-top:6px">' +
+          (modulAktif === "peminjaman" && d.status === "Dipinjam" && cfg.tulis.includes(peran) ? '<button class="btn" onclick="kembalikanBarang(\'' + aman + '\')">Tandai dikembalikan</button>' : "") +
       (cfg.tulis.includes(peran) ? '<button class="btn" onclick="tutupDetail();bukaFormModul(\'' + aman + '\')">Edit</button>' : "") +
       (bolehKelola() ? '<button class="btn-soft" style="color:#b4234f" onclick="bukaKonfirmasiHapusModul(\'' + aman + '\')">Hapus</button>' : "") +
     '</div>';
