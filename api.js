@@ -1,5 +1,4 @@
-// Penghubung antara tampilan (GitHub Pages) dan server (Google Apps Script).
-// Ganti tulisan di bawah dengan alamat Web app milikmu (berakhiran /exec).
+
 const API_URL = "https://script.google.com/macros/s/AKfycbxwMuEGJxGuNItvZGo5ShhtRFKjd3-xly1KHGp4W-9Z4u12832Huv3XaiXhWJ-nschdQg/exec";
 
 (function () {
@@ -28,7 +27,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxwMuEGJxGuNItvZGo5Shht
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(badan)
-    }).then(function (r) { return r.json(); });
+        }).then(function (r) { return r.text(); }).then(function (t) {       try { return JSON.parse(t); }       catch (e) { throw galat("Server mengirim jawaban yang tidak valid. Cek izin deployment atau kesalahan di Code.gs."); }     });
   }
 
   function buat(ok, gagal) {
