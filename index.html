@@ -2351,33 +2351,11 @@ body{background:#eef2fb}
   kalender();
 })();
 </script>
-  <!-- TAMPILAN V2: MULAI (hapus dari sini sampai "TAMPILAN V2: SELESAI" untuk kembali ke tampilan sebelumnya) -->
-<style>
-body{background:linear-gradient(180deg,#e6efff,#eef2fb 45%)}
-.head{box-shadow:0 12px 30px -24px rgba(37,99,235,.7)}
-
-/* Logo */
-.brand{display:flex;align-items:center;gap:10px}
-.logo{display:grid;place-items:center;flex:none}
-.logo svg,.logo-img{width:38px;height:38px;border-radius:12px;display:block}
-.logo-img{object-fit:contain;background:#fff;padding:3px}
-
-/* Foto profil */
-.pengguna{gap:12px}
-.avatar{width:44px;height:44px;flex:none;padding:0;border:2px solid #fff;border-radius:50%;cursor:pointer;display:grid;place-items:center;
-  font-weight:700;font-size:15px;color:#fff;box-shadow:0 0 0 2px #c7d2fe;background:linear-gradient(135deg,#27b4ff,#7c3aed) center/cover no-repeat}
-.avatar.besar{width:96px;height:96px;font-size:30px;cursor:default}
-.foto-baris{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.foto-aksi{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.foto-tombol{display:flex;gap:10px;flex-wrap:wrap}
-
-/* Dashboard baru */
-#tampilan-dashboard:not([data-hal="proker"])>#peringatan{display:none}
-.sapa h2{font-family:var(--display);font-size:26px;letter-spacing:-.4px}
-.sapa p{color:var(--muted);margin:2px 0 16px}
-.kartu-angka{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
-.kartu{position:relative;min-height:132px;padding:16px 18px;border-radi<!-- TAMPILAN V3: MULAI (hapus dari sini sampai "TAMPILAN V3: SELESAI" untuk membatalkan) -->
-<style>
+  <!-- TAMPILAN V3: MULAI (hapus dari sini sampai "TAMPILAN V3: SELESAI" untuk membatalkan) -->
+<script>
+(function(){
+  // CSS dipasang lewat skrip di akhir halaman agar selalu lebih kuat dari gaya lama
+  const cssV3 = `
 :root{--display:"Outfit","Trebuchet MS",system-ui,sans-serif;--body:"Outfit","Segoe UI",system-ui,sans-serif}
 body{background:linear-gradient(135deg,#4a82ee,#6f9ef7 60%,#8fb6fb);min-height:100vh}
 .layout{padding:12px;gap:8px;min-height:100vh}
@@ -2521,10 +2499,11 @@ body{background:linear-gradient(135deg,#4a82ee,#6f9ef7 60%,#8fb6fb);min-height:1
   .main .head h1{font-size:24px}
 }
 @media(max-width:480px){.kartu-angka{grid-template-columns:1fr}}
-</style>
-
-<script>
-(function(){
+`;
+  const gayaV3 = document.createElement("style");
+  gayaV3.id = "gaya-v3";
+  gayaV3.textContent = cssV3;
+  document.body.appendChild(gayaV3);
   const el = id => document.getElementById(id);
   const dua = n => String(n).padStart(2, "0");
   const iso = d => d.getFullYear() + "-" + dua(d.getMonth() + 1) + "-" + dua(d.getDate());
@@ -2834,8 +2813,7 @@ body{background:linear-gradient(135deg,#4a82ee,#6f9ef7 60%,#8fb6fb);min-height:1
     const w = jam < 11 ? "pagi" : jam < 15 ? "siang" : jam < 18 ? "sore" : "malam";
     const depan = el("namaPengguna").textContent.split(/\s+/)[0] || "";
     el("judulHalaman").textContent = "Selamat " + w + (depan ? ", " + depan : "");
-    el("subHalaman").textContent = new Date().toLocaleDateString("id-ID", {weekday: "long", day: "numeric", month: "long", year: "numeric"}) +
-      ". Ringkasan program kerja Bidang 3.";
+    el("subHalaman").textContent = "";
   }
 
   function atur(nama){
